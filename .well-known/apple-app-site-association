@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["3NRQ7L5FUW.app.gamedayscoreboard.scoreboard"],
+        "components": [
+          { "/": "/setup", "comment": "The panel's QR code. Exactly /setup, with any query: /setup/ is the web guide the apps link to." }
+        ]
+      }
+    ]
+  }
+}
