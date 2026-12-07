@@ -43,8 +43,10 @@ const ok = (msg) => console.log(`ok   ${msg}`);
 // A static server over the repo, like GitHub Pages: /dir/ serves dir/index.html.
 const TYPES = { ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".svg": "image/svg+xml" };
 const server = createServer(async (req, res) => {
-  let path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+  // The trailing slash is checked first: on Windows normalize turns it into "\\".
+  let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (path.endsWith("/")) path += "index.html";
+  path = normalize(path);
   try {
     const body = await readFile(join(ROOT, path));
     res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
@@ -138,15 +140,12 @@ for (const device of Object.keys(UA)) {
     }
     if (blank.length) fail(`${name}: panels that never drew: ${blank.join(" | ")}`);
     await p.evaluate(() => scrollTo(0, 0));
-    // What's on your panel: each tile shows its own answer and only that one.
-    const tiles = await p.$$(".tile");
-    for (const t of tiles) {
-      await t.click();
-      const shown = await p.$$eval(".answer", (as) => as.filter((a) => !a.hidden).map((a) => a.id));
-      const want = await t.getAttribute("data-answer");
-      if (shown.length !== 1 || shown[0] !== want) fail(`${name}: tile ${want} shows [${shown}]`);
-    }
-    if (tiles.length !== 4) fail(`${name}: ${tiles.length} panel tiles, expected 4`);
+    // The page is the three steps and nothing to read under them.
+    const extra = await p.$$eval(".tile, .answer, details, .button-line", (es) => es.length);
+    if (extra) fail(`${name}: ${extra} troubleshooting blocks are back on the page; they live on the docs help page`);
+    const steps = await p.$$eval(".step", (es) => es.length);
+    if (steps !== 3) fail(`${name}: ${steps} steps, expected 3`);
+    if (!(await p.$("#help a[href*='docs.gameday-scoreboard.com/help/']"))) fail(`${name}: no help link under the steps`);
     s.hrefs.concat(s.meta).forEach((h) => !h.startsWith("intent:") && links.add(h.replace(LOCAL, SITE)));
     if (shots) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${device}-${width}.png`), fullPage: true }); }
     if (errors.length) fail(`${name}: ${errors.join("; ")}`);

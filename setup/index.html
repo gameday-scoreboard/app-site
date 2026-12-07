@@ -99,33 +99,16 @@
       width: 32px; height: 32px; border-radius: 50%; color: #15110a; font-weight: 800; font-size: 1rem;
       background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 60%); box-shadow: 0 0 14px rgba(242,169,0,.55); }
     .step p { margin: 0; color: var(--soft); }
-    .scan { position: absolute; left: 7%; width: 43%; height: 3px; top: 12%; border-radius: 2px;
-      background: rgba(120,220,255,.9); box-shadow: 0 0 12px rgba(120,220,255,.9); animation: scan 2.4s ease-in-out infinite; }
-    @keyframes scan { 0%, 100% { top: 14% } 50% { top: 80% } }
+    /* Step 2's picture: a phone with the app on it. */
+    .phone { height: 82%; aspect-ratio: 9 / 18; display: grid; place-content: center; justify-items: center; gap: 8%; border-radius: 13% / 6.5%;
+      background: #05070a; box-shadow: 0 0 0 2px #2a3850, 0 12px 30px -10px rgba(0,0,0,.8); }
+    .phone .icon { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; color: #15110a; font-weight: 800; font-size: .8rem; line-height: 1;
+      background: linear-gradient(180deg, var(--lamp), var(--gold)); box-shadow: 0 0 22px rgba(242,169,0,.5); }
+    .phone .name { color: var(--text); font-size: .7rem; font-weight: 600; }
+    .phone .get { padding: 3px 14px; border-radius: 99px; color: #15110a; font-size: .7rem; font-weight: 800; background: var(--lamp); }
     .noapp { margin: 22px 0 0; padding: 14px 16px; border-radius: 14px; color: var(--soft); font-size: .95rem; background: #0f1520; box-shadow: inset 0 0 0 1px #1b2433; }
 
-    /* What's on your panel? */
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tile { appearance: none; border: 0; margin: 0; padding: 8px 8px 10px; border-radius: 14px; cursor: pointer; text-align: left;
-      color: var(--text); font: inherit; font-size: .92rem; font-weight: 600; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-    .tile .screen { border-radius: 4px; background: #05070a; padding: 3px; margin-bottom: 8px; }
-    .tile { display: flex; flex-direction: column; justify-content: flex-start; }
-    .tile b { display: block; }
-    .tile span { display: block; margin-top: 2px; color: var(--soft); font-size: .82rem; font-weight: 400; line-height: 1.3; }
-    .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold), 0 0 24px -6px rgba(242,169,0,.6); }
-    .answer { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: #141d2b; box-shadow: inset 0 0 0 1px var(--line); }
-    .answer[hidden] { display: none; }
-    .answer h3 { margin: 0 0 6px; font-size: 1.1rem; }
-    .answer p { margin: 0 0 8px; color: var(--soft); }
-    .answer p:last-child { margin-bottom: 0; }
-    details { border-top: 1px solid var(--line); }
-    details:last-of-type { border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--lamp); font-size: 1.3rem; line-height: 1; }
-    details[open] summary::after { content: "\2212"; }
-    details p { margin: 0 0 16px; color: var(--soft); }
-    .button-line { margin: 22px 0 0; color: var(--soft); font-size: .95rem; }
+    .help { margin: 14px 0 0; padding: 0 16px; color: var(--soft); font-size: .95rem; }
     footer { margin: 48px 0 0; padding: 22px 0 40px; border-top: 1px solid #161e2a; color: var(--dim); font-size: .9rem; }
 
     canvas.led, img.led { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; }
@@ -135,9 +118,7 @@
       .hero-grid { grid-template-columns: 1fr 1.1fr; gap: 56px; }
       .hero-grid .bezel { order: 2; }
       .steps { grid-template-columns: repeat(3, 1fr); }
-      .tiles { grid-template-columns: repeat(4, 1fr); }
     }
-    @media (prefers-reduced-motion: reduce) { .scan { animation: none; top: 46%; } }
 
   </style>
   <script>
@@ -196,71 +177,30 @@
         <div class="stage" data-clip=""><div class="screen"><canvas class="led" width="256" height="128" data-play="setup 0" role="img" aria-label="The panel showing SETUP and a QR code."></canvas></div></div>
         <div class="step-body">
           <h3>Plug it in</h3>
-          <p>Use the power supply from the box. In a few seconds the panel shows <b>SETUP</b> and a QR code.</p>
+          <p>Use the power supply from the box. In a few seconds the panel shows <b>SETUP</b> and a QR code. The button on the panel turns the screen on and off. <a href="https://docs.gameday-scoreboard.com/using/buttons-and-resets/">What holding it does</a>.</p>
         </div>
       </li>
       <li class="step">
-        <div class="stage" data-clip=""><div class="screen" style="position:relative"><canvas class="led" width="256" height="128" data-play="setup 0" role="img" aria-label="A phone camera scanning the QR code on the panel."></canvas><i class="scan" aria-hidden="true"></i></div></div>
+        <div class="stage" data-clip=""><div class="phone" role="img" aria-label="A phone with the Game Day app ready to install."><span class="icon">GD</span><span class="name">Game Day</span><span class="get">GET</span></div></div>
         <div class="step-body">
           <h3>Get the app</h3>
-          <p>Free for iPhone and Android, from the button above. Or point your phone's camera at the code on the panel: it opens the app if you already have it.</p>
+          <p>Tap the button at the top of this page. It's free for iPhone and Android.</p>
         </div>
       </li>
       <li class="step">
         <div class="stage" data-clip=""><div class="screen"><canvas class="led" width="256" height="128" data-play="joining 2200, joined-0 450, joined-1 450, joined-2 450, joined-3 450, make-it-yours 2600, game 3400" role="img" aria-label="The panel joining your Wi-Fi, then ON WI-FI, then a final score."></canvas></div></div>
         <div class="step-body">
           <h3>Follow the app</h3>
-          <p>Open Game Day. It finds the panel over Bluetooth and asks for your Wi-Fi and password. The panel says <b>ON WI-FI</b>, then the app helps you pick your teams.</p>
+          <p>Open Game Day. It finds the panel over Bluetooth and asks for your Wi-Fi and password (your main 2.4 GHz network, not a guest one). The panel says <b>ON WI-FI</b>, then the app helps you pick your teams.</p>
         </div>
       </li>
     </ol>
-    <p class="noapp" id="no-app"><b>No app?</b> While the panel shows SETUP, join its Wi-Fi network, <b>Game Day</b> and six letters and numbers, from any phone or laptop, and follow the page that opens.</p>
-  </section>
-
-  <section aria-labelledby="what">
-    <h2 id="what">What's on your panel?</h2>
-    <p class="sub">Tap the one that matches.</p>
-    <div class="tiles" role="group" aria-label="What the panel shows">
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-setup"><div class="screen"><canvas class="led" width="256" height="128" data-play="setup 0"></canvas></div><b>Ready to set up</b><span>SETUP and a QR code: new or reset, not on Wi-Fi yet</span></button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-lost"><div class="screen"><canvas class="led" width="256" height="128" data-play="wifi-lost 0"></canvas></div><b>Lost its Wi-Fi</b><span>Set up before, can't reach your Wi-Fi now</span></button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-dark"><div class="screen"><canvas class="led" width="256" height="128" data-play="dark 0"></canvas></div><b>A dark screen</b><span>Turned off, no power, or its night schedule</span></button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-check"><div class="screen"><canvas class="led" width="256" height="128" data-play="check-red 900, check-green 900, check-blue 900, check-white 900"></canvas></div><b>The color test</b><span>Red, green, blue, white, at each power-up until the button is pressed</span></button>
-    </div>
-    <div class="answer" id="a-setup" hidden aria-live="polite">
-      <h3>Set it up in the Game Day app</h3>
-      <p>The panel is ready and waiting for your Wi-Fi. Follow the three steps above.</p>
-      <p>The app doesn't list your Wi-Fi? The panel joins 2.4 GHz Wi-Fi only (see below).</p>
-    </div>
-    <div class="answer" id="a-lost" hidden aria-live="polite">
-      <h3>Wait, or give it the new password</h3>
-      <p>Router or internet down? Wait. The panel rejoins by itself once it's back.</p>
-      <p>New router or password? Open the Game Day app and give the panel the new one, the same way as the first time.</p>
-    </div>
-    <div class="answer" id="a-dark" hidden aria-live="polite">
-      <h3>Press the button on the panel once</h3>
-      <p>A quick press turns the screen on and off.</p>
-      <p>Still dark? Check it's on the power supply from the box, not a phone charger. Dark only at night? That's the <a href="https://docs.gameday-scoreboard.com/using/brightness-and-clock/#night-schedule">night schedule</a>.</p>
-    </div>
-    <div class="answer" id="a-check" hidden aria-live="polite">
-      <h3>Press the button on the panel once</h3>
-      <p>Every panel runs this color test before it ships, to check each light: red, green, blue and white, a white line down the screen, then a page of details ending in <b>Press button</b>. It runs at each power-up until someone presses the button.</p>
-      <p>One press and the panel says <b>Button OK</b>, goes back to normal and won't run the test again. Left alone, it stops after 2 minutes but runs again the next time the panel is plugged in.</p>
-    </div>
-    <p class="sub" style="margin-top:14px;font-size:.92rem">Something else? See <a href="https://docs.gameday-scoreboard.com/help/panel-messages/">every message the panel shows</a>.</p>
-
-    <details>
-      <summary>Which Wi-Fi does it need?</summary>
-      <p>2.4 GHz. If your router has separate names for 2.4 GHz and 5 GHz, pick the 2.4 GHz one. Use your main network, not a guest network: a guest network can keep your phone from reaching the panel afterwards.</p>
-    </details>
-    <details>
-      <summary>New router or Wi-Fi password?</summary>
-      <p>The panel says <b>Wi-Fi lost</b>. Open the Game Day app and give it the new network or password the same way as the first time.</p>
-    </details>
-    <p class="button-line"><b>The button on the panel:</b> a quick press turns the screen on or off, and holding it 1.5 seconds shows how to reach the panel. <a href="https://docs.gameday-scoreboard.com/using/buttons-and-resets/">More about the button</a></p>
+    <p class="noapp" id="no-app"><b>No app?</b> Join the Wi-Fi network named on the panel's screen (<b>Game Day</b> and six characters) and follow the page that opens.</p>
+    <p class="help" id="help">Something not right? <a href="https://docs.gameday-scoreboard.com/help/panel-messages/">Get help</a>.</p>
   </section>
 
   <footer>
-    Something not working? <a href="https://install.gameday-scoreboard.com/support/">Get help</a>. Every setting and sport is in the <a href="https://docs.gameday-scoreboard.com/">full guide</a>.
+    <a href="https://install.gameday-scoreboard.com/support/">Support</a>. Every setting and sport is in the <a href="https://docs.gameday-scoreboard.com/">full guide</a>.
   </footer>
 </main>
 
@@ -289,18 +229,6 @@
   // Android: open the app when it's installed, the store when it isn't.
   if (root.dataset.device === "android")
     android.href = "intent://app.gameday-scoreboard.com/setup#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=" + encodeURIComponent(playHref) + ";end";
-
-  // What's on your panel: one answer at a time.
-  var tiles = document.querySelectorAll(".tile");
-  tiles.forEach(function (t) {
-    t.addEventListener("click", function () {
-      tiles.forEach(function (o) {
-        var on = o === t && o.getAttribute("aria-pressed") !== "true";
-        o.setAttribute("aria-pressed", String(on));
-        document.getElementById(o.dataset.answer).hidden = !on;
-      });
-    });
-  });
 
   // The panel, LED by LED, from 128 x 64 frames. A slot starts drawing when
   // it scrolls into view and stops when it leaves. A slot with a clip plays
