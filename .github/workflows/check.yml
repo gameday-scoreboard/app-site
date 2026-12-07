@@ -1,0 +1,33 @@
+name: Check
+
+# The setup page on an iPhone, an Android phone and a computer at 375 px and
+# 1280 px, every link answering 200, and links into /setup/ still landing.
+# tests/check.mjs has the details. Screenshots are kept with the run.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Setup page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix tests
+      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: node tests/check.mjs --shots shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: ignore

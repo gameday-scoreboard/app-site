@@ -1,0 +1,211 @@
+// Checks the setup page on every push: an iPhone, an Android phone and a
+// computer at 375 px and 1280 px wide each get their own store button, every
+// link on the site answers 200, and links into /setup/ from the install site
+// still land on something.
+//
+//   npm ci --prefix tests && npx --prefix tests playwright install chromium
+//   node tests/check.mjs [--shots <folder>]
+//
+// It serves the repo itself, so it checks this commit, not the live site.
+// A link to app.gameday-scoreboard.com is checked against these files too.
+
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
+import { join, extname, normalize, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = "https://app.gameday-scoreboard.com";
+const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
+
+const UA = {
+  ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+  android: "Mozilla/5.0 (Linux; Android 15; Pixel 7a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
+  computer: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+};
+const WIDTHS = [375, 1280];
+// Pages on the install site that link here; their #fragments must resolve.
+const INBOUND = [
+  "https://install.gameday-scoreboard.com/",
+  "https://install.gameday-scoreboard.com/support/",
+  "https://install.gameday-scoreboard.com/diy/",
+];
+const INBOUND_DEV = ["index.html", "support/index.html", "diy/index.html"]
+  .map((f) => `https://raw.githubusercontent.com/gameday-scoreboard/gameday-scoreboard/dev/docs/site/${f}`);
+// Fragments the page sends elsewhere on purpose (see the script in its head).
+const MOVED = { remote: "https://docs.gameday-scoreboard.com/using/remote/" };
+
+const failures = [];
+const fail = (msg) => { failures.push(msg); console.log(`FAIL ${msg}`); };
+const ok = (msg) => console.log(`ok   ${msg}`);
+
+// A static server over the repo, like GitHub Pages: /dir/ serves dir/index.html.
+const TYPES = { ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".svg": "image/svg+xml" };
+const server = createServer(async (req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (path.endsWith("/")) path += "index.html";
+  try {
+    const body = await readFile(join(ROOT, path));
+    res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
+    res.end(body);
+  } catch {
+    res.writeHead(404); res.end();
+  }
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const LOCAL = `http://127.0.0.1:${server.address().port}`;
+const local = (u) => (u.startsWith(SITE) ? LOCAL + u.slice(SITE.length) : u);
+
+const browser = await chromium.launch();
+const links = new Set();
+let ids = null;
+
+async function page(device, width) {
+  const ctx = await browser.newContext({
+    userAgent: UA[device], viewport: { width, height: 900 },
+    isMobile: device !== "computer" && width < 800, hasTouch: device !== "computer",
+  });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  p.on("response", (r) => r.url().startsWith(LOCAL) && r.status() !== 200 && errors.push(`${r.status()} ${r.url()}`));
+  return { ctx, p, errors };
+}
+
+// 1. Each device at each width.
+for (const device of Object.keys(UA)) {
+  for (const width of WIDTHS) {
+    const name = `${device} ${width}px`;
+    const { ctx, p, errors } = await page(device, width);
+    await p.goto(`${LOCAL}/setup/`, { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    const s = await p.evaluate(() => {
+      const shown = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; };
+      // The hero panel draws LEDs: count pixels brighter than the background.
+      const c = document.querySelector(".hero canvas.led"), g = c.getContext("2d");
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) lit++;
+      return {
+        device: document.documentElement.dataset.device,
+        ios: shown("#store-ios"), android: shown("#store-android"),
+        altIos: shown(".alt.ios"), altAndroid: shown(".alt.android"), qr: shown(".qr"),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        lit, noApp: !!document.getElementById("no-app"),
+        mockup: !!document.querySelector("[data-mockup], .mock"),
+        hrefs: [...document.querySelectorAll("a[href]")].map((a) => a.href),
+        meta: [...document.querySelectorAll('link[rel=canonical], meta[property^="og:"], meta[name^="twitter:"]')]
+          .map((m) => m.href || m.content).filter((v) => /^https?:/.test(v)),
+        missing: ["title", "meta[name=description]", "link[rel=canonical]", 'meta[property="og:title"]', 'meta[property="og:description"]',
+          'meta[property="og:url"]', 'meta[property="og:image"]', 'meta[name="twitter:card"]']
+          .filter((sel) => { const e = document.querySelector(sel); return !e || !(e.textContent || e.href || e.content); }),
+        ids: [...document.querySelectorAll("[id]")].map((e) => e.id),
+      };
+    });
+    ids ??= new Set(s.ids);
+    const want = {
+      ios: { ios: true, android: false, altIos: true, altAndroid: false, qr: false },
+      android: { ios: false, android: true, altIos: false, altAndroid: true, qr: false },
+      computer: { ios: true, android: true, altIos: false, altAndroid: false, qr: true },
+    }[device];
+    const wrong = Object.keys(want).filter((k) => s[k] !== want[k]);
+    if (s.device !== device) fail(`${name}: detected as ${s.device}`);
+    else if (wrong.length) fail(`${name}: wrong ${wrong.map((k) => `${k}=${s[k]}`).join(", ")}`);
+    else ok(`${name}: ${device === "computer" ? "both store buttons and the QR" : `one ${device} button and the other phone's line`}`);
+    if (s.overflow > 0) fail(`${name}: page scrolls sideways by ${s.overflow}px`);
+    if (s.lit < 200) fail(`${name}: hero panel drew only ${s.lit} lit pixels`);
+    if (!s.noApp) fail(`${name}: no #no-app anchor`);
+    if (s.mockup) fail(`${name}: the mockup's device switch is still on the page`);
+    if (s.missing.length) fail(`${name}: missing ${s.missing.join(", ")}`);
+    // Android's button opens the app, or falls back to the store.
+    if (device === "android") {
+      const a = await p.getAttribute("#store-android", "href");
+      const m = /^intent:\/\/app\.gameday-scoreboard\.com\/setup#Intent;scheme=https;package=([\w.]+);S\.browser_fallback_url=([^;]+);end$/.exec(a);
+      const assetlinks = JSON.parse(await readFile(join(ROOT, ".well-known/assetlinks.json"), "utf8"));
+      if (!m) fail(`${name}: Android button isn't an app link with a store fallback: ${a}`);
+      else if (!assetlinks.some((e) => e.target.package_name === m[1])) fail(`${name}: Android button opens ${m[1]}, not the app in assetlinks.json`);
+      else { links.add(decodeURIComponent(m[2])); ok(`${name}: Android button opens ${m[1]}, else the store`); }
+    }
+    // Each panel on the page starts drawing once it's scrolled to.
+    const blank = [];
+    for (const c of await p.$$("canvas.led")) {
+      await c.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(250);
+      const n = await c.evaluate((c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }); // undrawn = transparent
+      if (n < 50) blank.push(await c.evaluate((c) => c.closest(".step, .tile, .bezel")?.textContent.trim().slice(0, 30) || "?"));
+    }
+    if (blank.length) fail(`${name}: panels that never drew: ${blank.join(" | ")}`);
+    await p.evaluate(() => scrollTo(0, 0));
+    // What's on your panel: each tile shows its own answer and only that one.
+    const tiles = await p.$$(".tile");
+    for (const t of tiles) {
+      await t.click();
+      const shown = await p.$$eval(".answer", (as) => as.filter((a) => !a.hidden).map((a) => a.id));
+      const want = await t.getAttribute("data-answer");
+      if (shown.length !== 1 || shown[0] !== want) fail(`${name}: tile ${want} shows [${shown}]`);
+    }
+    if (tiles.length !== 4) fail(`${name}: ${tiles.length} panel tiles, expected 4`);
+    s.hrefs.concat(s.meta).forEach((h) => !h.startsWith("intent:") && links.add(h.replace(LOCAL, SITE)));
+    if (shots) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${device}-${width}.png`), fullPage: true }); }
+    if (errors.length) fail(`${name}: ${errors.join("; ")}`);
+    await ctx.close();
+  }
+}
+
+// 2. The other pages on this site (the root one redirects, so read the files).
+for (const file of ["index.html", "404.html"]) {
+  const html = await readFile(join(ROOT, file), "utf8");
+  for (const [, h] of html.matchAll(/(?:href|url)=["']?([^"'>\s]+)/g)) links.add(new URL(h, `${SITE}/`).href);
+}
+
+// 3. Old links to #remote land on the remote's docs page.
+{
+  const { ctx, p } = await page("ios", 375);
+  await p.route(MOVED.remote, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "moved" }));
+  await p.goto(`${LOCAL}/setup/#remote`);
+  await p.waitForURL(MOVED.remote, { timeout: 5000 }).catch(() => {});
+  if (p.url() === MOVED.remote) ok("/setup/#remote goes to the remote's docs page"); else fail(`/setup/#remote stayed at ${p.url()}`);
+  await ctx.close();
+}
+
+// 4. Links into /setup/ from the install site, live and on the firmware repo's dev.
+async function get(u) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(u, { redirect: "follow", headers: { "user-agent": UA.computer }, signal: AbortSignal.timeout(20000) });
+      return r;
+    } catch (e) { if (i === 2) return { status: `error ${e.cause?.code || e.message}` }; }
+  }
+}
+for (const u of [...INBOUND, ...INBOUND_DEV]) {
+  const r = await get(u);
+  if (r.status !== 200) { fail(`inbound: ${u} answered ${r.status}`); continue; }
+  const html = await r.text();
+  const into = [...html.matchAll(/href="(https:\/\/app\.gameday-scoreboard\.com\/setup\/?(#[^"]*)?)"/g)];
+  for (const [, href, frag] of into) {
+    const id = frag?.slice(1);
+    if (!id) continue;
+    if (MOVED[id]) { links.add(MOVED[id]); ok(`inbound: ${href} from ${u} is redirected`); }
+    else if (ids.has(id)) ok(`inbound: ${href} from ${u}`);
+    else fail(`inbound: ${u} links ${href}, and the page has no #${id}`);
+  }
+  if (/under "Without the app"/.test(html)) console.log(`note ${u} still points to "Without the app", which the page now calls "No app?"`);
+}
+
+// 5. Every link answers 200.
+for (const u of [...links].sort()) {
+  if (!/^https?:/.test(u)) continue;
+  const [base, frag] = u.split("#");
+  const r = await get(local(base));
+  if (r.status !== 200) { fail(`${r.status} ${u}`); continue; }
+  // A #fragment on one of our own sites has to name something on that page.
+  if (frag && /gameday-scoreboard\.com/.test(base) && !(await r.text()).includes(`id="${frag}"`)) fail(`200 but no #${frag} on ${base}`);
+  else ok(`200 ${u}`);
+}
+
+await browser.close();
+server.close();
+console.log(failures.length ? `\n${failures.length} failed` : "\nall passed");
+process.exit(failures.length ? 1 : 0);

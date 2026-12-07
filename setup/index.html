@@ -123,7 +123,7 @@
     details[open] summary::after { content: "\2212"; }
     details p { margin: 0 0 16px; color: var(--soft); }
     .button-line { margin: 22px 0 0; color: var(--soft); font-size: .95rem; }
-    footer { margin: 48px 0 0; padding: 22px 0 110px; border-top: 1px solid #161e2a; color: var(--dim); font-size: .9rem; }
+    footer { margin: 48px 0 0; padding: 22px 0 40px; border-top: 1px solid #161e2a; color: var(--dim); font-size: .9rem; }
 
     canvas.led, img.led { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; }
 
@@ -136,15 +136,10 @@
     }
     @media (prefers-reduced-motion: reduce) { .scan { animation: none; top: 46%; } }
 
-    /* Mockup only: the device switch. Not on the real page. */
-    .mock { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9;
-      display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(20,28,42,.94);
-      box-shadow: 0 0 0 1px #2b3a52, 0 10px 30px rgba(0,0,0,.6); font-size: .82rem; white-space: nowrap; }
-    .mock span { padding: 0 8px 0 10px; color: var(--dim); }
-    .mock button { appearance: none; border: 0; padding: 8px 12px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--soft); background: transparent; cursor: pointer; }
-    .mock button[aria-pressed="true"] { color: #15110a; background: var(--gold); }
   </style>
   <script>
+    // The remote section moved to the docs; old links to it still land there.
+    if (location.hash === "#remote") location.replace("https://docs.gameday-scoreboard.com/using/remote/");
     // Which phone? Set before the page draws, so nobody sees the wrong button.
     (function () {
       var q = /[?&]device=(ios|android|computer)\b/.exec(location.search);
@@ -216,7 +211,7 @@
         </div>
       </li>
     </ol>
-    <p class="noapp" id="no-app"><b>No app?</b> While the panel shows SETUP, join its Wi-Fi network, <b>Game Day</b> and six letters and numbers, from any phone or laptop. Pick your Wi-Fi on the page that opens, then tap <b>Open my scoreboard</b> or scan the code on the panel.</p>
+    <p class="noapp" id="no-app"><b>No app?</b> While the panel shows SETUP, join its Wi-Fi network, <b>Game Day</b> and six letters and numbers, from any phone or laptop, and follow the page that opens.</p>
   </section>
 
   <section aria-labelledby="what">
@@ -264,12 +259,6 @@
   </footer>
 </main>
 
-<div class="mock" data-mockup>
-  <span>Mockup: show as</span>
-  <button type="button" data-dev="ios">iPhone</button>
-  <button type="button" data-dev="android">Android</button>
-  <button type="button" data-dev="computer">Computer</button>
-</div>
 
 <script>
 (function () {
@@ -292,18 +281,9 @@
     if (/testflight\.apple\.com|apps\/testing/.test(h)) a.textContent = a.dataset.link === "ios" ? "Join the iPhone beta" : "Join the Android beta";
   });
 
-  function setDevice(d) {
-    root.dataset.device = d;
-    // Android: open the app when it's installed, the store when it isn't.
-    android.href = d === "android"
-      ? "intent://app.gameday-scoreboard.com/setup#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=" + encodeURIComponent(playHref) + ";end"
-      : playHref;
-    document.querySelectorAll(".mock button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dev === d)); });
-  }
-  setDevice(root.dataset.device);
-  document.querySelectorAll(".mock button").forEach(function (b) {
-    b.addEventListener("click", function () { setDevice(b.dataset.dev); });
-  });
+  // Android: open the app when it's installed, the store when it isn't.
+  if (root.dataset.device === "android")
+    android.href = "intent://app.gameday-scoreboard.com/setup#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=" + encodeURIComponent(playHref) + ";end";
 
   // What's on your panel: one answer at a time.
   var tiles = document.querySelectorAll(".tile");
