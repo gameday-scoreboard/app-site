@@ -109,6 +109,9 @@
     .tile { appearance: none; border: 0; margin: 0; padding: 8px 8px 10px; border-radius: 14px; cursor: pointer; text-align: left;
       color: var(--text); font: inherit; font-size: .92rem; font-weight: 600; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
     .tile .screen { border-radius: 4px; background: #05070a; padding: 3px; margin-bottom: 8px; }
+    .tile { display: flex; flex-direction: column; justify-content: flex-start; }
+    .tile b { display: block; }
+    .tile span { display: block; margin-top: 2px; color: var(--soft); font-size: .82rem; font-weight: 400; line-height: 1.3; }
     .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold), 0 0 24px -6px rgba(242,169,0,.6); }
     .answer { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: #141d2b; box-shadow: inset 0 0 0 1px var(--line); }
     .answer[hidden] { display: none; }
@@ -218,28 +221,30 @@
     <h2 id="what">What's on your panel?</h2>
     <p class="sub">Tap the one that matches.</p>
     <div class="tiles" role="group" aria-label="What the panel shows">
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-setup"><div class="screen"><canvas class="led" width="256" height="128" data-play="setup 0"></canvas></div>SETUP and a code</button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-lost"><div class="screen"><canvas class="led" width="256" height="128" data-play="wifi-lost 0"></canvas></div>Wi-Fi lost</button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-dark"><div class="screen"><canvas class="led" width="256" height="128" data-play="dark 0"></canvas></div>Nothing at all</button>
-      <button class="tile" type="button" aria-pressed="false" data-answer="a-check"><div class="screen"><canvas class="led" width="256" height="128" data-play="check-red 900, check-green 900, check-blue 900, check-white 900"></canvas></div>Red, green, blue, white</button>
+      <button class="tile" type="button" aria-pressed="false" data-answer="a-setup"><div class="screen"><canvas class="led" width="256" height="128" data-play="setup 0"></canvas></div><b>Ready to set up</b><span>SETUP and a QR code: new or reset, not on Wi-Fi yet</span></button>
+      <button class="tile" type="button" aria-pressed="false" data-answer="a-lost"><div class="screen"><canvas class="led" width="256" height="128" data-play="wifi-lost 0"></canvas></div><b>Lost its Wi-Fi</b><span>Set up before, can't reach your Wi-Fi now</span></button>
+      <button class="tile" type="button" aria-pressed="false" data-answer="a-dark"><div class="screen"><canvas class="led" width="256" height="128" data-play="dark 0"></canvas></div><b>A dark screen</b><span>Turned off, no power, or its night schedule</span></button>
+      <button class="tile" type="button" aria-pressed="false" data-answer="a-check"><div class="screen"><canvas class="led" width="256" height="128" data-play="check-red 900, check-green 900, check-blue 900, check-white 900"></canvas></div><b>The color test</b><span>Red, green, blue, white, at each power-up until the button is pressed</span></button>
     </div>
     <div class="answer" id="a-setup" hidden aria-live="polite">
-      <h3>It's waiting to be set up</h3>
-      <p>Follow the three steps above. If the app doesn't list your Wi-Fi, the panel may not see it: it joins 2.4 GHz Wi-Fi only (see below).</p>
+      <h3>Set it up in the Game Day app</h3>
+      <p>The panel is ready and waiting for your Wi-Fi. Follow the three steps above.</p>
+      <p>The app doesn't list your Wi-Fi? The panel joins 2.4 GHz Wi-Fi only (see below).</p>
     </div>
     <div class="answer" id="a-lost" hidden aria-live="polite">
-      <h3>It can't reach your Wi-Fi</h3>
-      <p>If the router or the internet is down, wait. The panel rejoins by itself once it's back.</p>
+      <h3>Wait, or give it the new password</h3>
+      <p>Router or internet down? Wait. The panel rejoins by itself once it's back.</p>
       <p>New router or password? Open the Game Day app and give the panel the new one, the same way as the first time.</p>
     </div>
     <div class="answer" id="a-dark" hidden aria-live="polite">
-      <h3>Nothing on the screen</h3>
-      <p>Press the button on the panel once. A quick press turns the screen on and off.</p>
+      <h3>Press the button on the panel once</h3>
+      <p>A quick press turns the screen on and off.</p>
       <p>Still dark? Check it's on the power supply from the box, not a phone charger. Dark only at night? That's the <a href="https://docs.gameday-scoreboard.com/using/brightness-and-clock/#night-schedule">night schedule</a>.</p>
     </div>
     <div class="answer" id="a-check" hidden aria-live="polite">
-      <h3>That's the factory check</h3>
-      <p>Press the button on the panel once. It says <b>Button OK</b> and goes back to normal.</p>
+      <h3>Press the button on the panel once</h3>
+      <p>Every panel runs this color test before it ships, to check each light: red, green, blue and white, a white line down the screen, then a page of details ending in <b>Press button</b>. It runs at each power-up until someone presses the button.</p>
+      <p>One press and the panel says <b>Button OK</b>, goes back to normal and won't run the test again. Left alone, it stops after 2 minutes but runs again the next time the panel is plugged in.</p>
     </div>
     <p class="sub" style="margin-top:14px;font-size:.92rem">Something else? See <a href="https://docs.gameday-scoreboard.com/help/panel-messages/">every message the panel shows</a>.</p>
 
