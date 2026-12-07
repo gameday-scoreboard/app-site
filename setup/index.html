@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Set up Game Day Scoreboard</title>
-  <meta name="description" content="Plug in the panel, get the free Game Day app for iPhone or Android, and follow it. It takes a few minutes.">
+  <meta name="description" content="Plug in the panel, get the free Game Day app for iPhone or Android, and connect it to your Wi-Fi. It takes a few minutes.">
   <link rel="canonical" href="https://app.gameday-scoreboard.com/setup/">
   <meta name="theme-color" content="#0B0F14">
   <meta property="og:site_name" content="Game Day Scoreboard">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Set up Game Day Scoreboard">
-  <meta property="og:description" content="Plug in the panel, get the free Game Day app for iPhone or Android, and follow it. It takes a few minutes.">
+  <meta property="og:description" content="Plug in the panel, get the free Game Day app for iPhone or Android, and connect it to your Wi-Fi. It takes a few minutes.">
   <meta property="og:url" content="https://app.gameday-scoreboard.com/setup/">
   <meta property="og:image" content="https://app.gameday-scoreboard.com/media/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -76,7 +76,7 @@
     .qr svg { flex: none; width: 108px; height: 108px; border-radius: 8px; }
     .qr p { margin: 0; color: var(--soft); font-size: .92rem; }
 
-    html[data-device="ios"] #store-android, html[data-device="android"] #store-ios { display: none; }
+    html[data-device="ios"] .store.android, html[data-device="android"] .store.ios { display: none; }
     html[data-device="ios"] .alt.ios, html[data-device="android"] .alt.android { display: block; }
     html[data-device="computer"] .qr { display: flex; }
     html[data-device="computer"] .stores { grid-template-columns: 1fr 1fr; max-width: 620px; }
@@ -99,13 +99,8 @@
       width: 32px; height: 32px; border-radius: 50%; color: #15110a; font-weight: 800; font-size: 1rem;
       background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 60%); box-shadow: 0 0 14px rgba(242,169,0,.55); }
     .step p { margin: 0; color: var(--soft); }
-    /* Step 2's picture: a phone with the app on it. */
-    .phone { height: 82%; aspect-ratio: 9 / 18; display: grid; place-content: center; justify-items: center; gap: 8%; border-radius: 13% / 6.5%;
-      background: #05070a; box-shadow: 0 0 0 2px #2a3850, 0 12px 30px -10px rgba(0,0,0,.8); }
-    .phone .icon { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; color: #15110a; font-weight: 800; font-size: .8rem; line-height: 1;
-      background: linear-gradient(180deg, var(--lamp), var(--gold)); box-shadow: 0 0 22px rgba(242,169,0,.5); }
-    .phone .name { color: var(--text); font-size: .7rem; font-weight: 600; }
-    .phone .get { padding: 3px 14px; border-radius: 99px; color: #15110a; font-size: .7rem; font-weight: 800; background: var(--lamp); }
+    /* Step 2's slot holds the store button itself, copied from the top by the script. */
+    html[data-device] .stage .stores { width: 86%; max-width: 440px; grid-template-columns: 1fr; }
     .noapp { margin: 22px 0 0; padding: 14px 16px; border-radius: 14px; color: var(--soft); font-size: .95rem; background: #0f1520; box-shadow: inset 0 0 0 1px #1b2433; }
 
     .help { margin: 14px 0 0; padding: 0 16px; color: var(--soft); font-size: .95rem; }
@@ -149,11 +144,11 @@
       <p class="lede">Plug it in, get the free app, and the app does the rest. You need your phone and your Wi-Fi password, and about five minutes.</p>
       <div class="stores">
         <!-- The two store links. On launch day change these two hrefs; the labels follow. -->
-        <a class="store" id="store-ios" href="https://testflight.apple.com/join/8FsThS3u">
+        <a class="store ios" id="store-ios" href="https://testflight.apple.com/join/8FsThS3u">
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span><b>Get the app for iPhone</b><small class="note">Free</small></span>
         </a>
-        <a class="store" id="store-android" href="https://play.google.com/apps/testing/app.gamedayscoreboard.scoreboard">
+        <a class="store android" id="store-android" href="https://play.google.com/apps/testing/app.gamedayscoreboard.scoreboard">
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6h14M5 18h14" stroke="currentColor" stroke-width="2"/></svg>
           <span><b>Get the app for Android</b><small class="note">Free</small></span>
         </a>
@@ -181,16 +176,16 @@
         </div>
       </li>
       <li class="step">
-        <div class="stage" data-clip=""><div class="phone" role="img" aria-label="A phone with the Game Day app ready to install."><span class="icon">GD</span><span class="name">Game Day</span><span class="get">GET</span></div></div>
+        <div class="stage"><div class="stores" id="step-stores"></div></div>
         <div class="step-body">
           <h3>Get the app</h3>
-          <p>Tap the button at the top of this page. It's free for iPhone and Android.</p>
+          <p>It's free for iPhone and Android.</p>
         </div>
       </li>
       <li class="step">
         <div class="stage" data-clip=""><div class="screen"><canvas class="led" width="256" height="128" data-play="joining 2200, joined-0 450, joined-1 450, joined-2 450, joined-3 450, make-it-yours 2600, game 3400" role="img" aria-label="The panel joining your Wi-Fi, then ON WI-FI, then a final score."></canvas></div></div>
         <div class="step-body">
-          <h3>Follow the app</h3>
+          <h3>Connect to Wi-Fi</h3>
           <p>Open Game Day. It finds the panel over Bluetooth and asks for your Wi-Fi and password (your main 2.4 GHz network, not a guest one). The panel says <b>ON WI-FI</b>, then the app helps you pick your teams.</p>
         </div>
       </li>
@@ -229,6 +224,13 @@
   // Android: open the app when it's installed, the store when it isn't.
   if (root.dataset.device === "android")
     android.href = "intent://app.gameday-scoreboard.com/setup#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=" + encodeURIComponent(playHref) + ";end";
+
+  // Step 2 shows the same store buttons as the top, so nobody scrolls back up.
+  [ios, android].forEach(function (a) {
+    var copy = a.cloneNode(true);
+    copy.removeAttribute("id");
+    document.getElementById("step-stores").appendChild(copy);
+  });
 
   // The panel, LED by LED, from 128 x 64 frames. A slot starts drawing when
   // it scrolls into view and stops when it leaves. A slot with a clip plays

@@ -145,6 +145,14 @@ for (const device of Object.keys(UA)) {
     if (extra) fail(`${name}: ${extra} troubleshooting blocks are back on the page; they live on the docs help page`);
     const steps = await p.$$eval(".step", (es) => es.length);
     if (steps !== 3) fail(`${name}: ${steps} steps, expected 3`);
+    // Step 2 holds the same store buttons as the top of the page.
+    const same = await p.evaluate(() => {
+      const seen = (a) => a.getClientRects().length > 0;
+      const top = [...document.querySelectorAll(".hero .store")].filter(seen).map((a) => a.href);
+      const step = [...document.querySelectorAll("#step-stores .store")].filter(seen).map((a) => a.href);
+      return top.length > 0 && top.join() === step.join();
+    });
+    if (!same) fail(`${name}: step 2's store buttons don't match the ones at the top`);
     if (!(await p.$("#help a[href*='docs.gameday-scoreboard.com/help/']"))) fail(`${name}: no help link under the steps`);
     s.hrefs.concat(s.meta).forEach((h) => !h.startsWith("intent:") && links.add(h.replace(LOCAL, SITE)));
     if (shots) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${device}-${width}.png`), fullPage: true }); }
