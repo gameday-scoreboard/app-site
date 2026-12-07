@@ -336,16 +336,19 @@
   function run(canvas) {
     var list = canvas.dataset.play.split(",").map(function (s) { s = s.trim().split(/\s+/); return { name: s[0], ms: +s[1] || 0 }; });
     if (still) list = [list[0]];
-    var at = 0, timer = 0;
-    function step() {
+    // gen counts starts, so a frame still loading from before a stop can't
+    // carry on beside the new chain and double the speed.
+    var at = 0, timer = 0, gen = 0;
+    function step(mine) {
       var f = list[at];
       frame(f.name).then(function (px) {
+        if (mine !== gen) return;
         paint(canvas, f.name, px);
-        if (list.length > 1 && canvas._on) timer = setTimeout(function () { at = (at + 1) % list.length; step(); }, f.ms);
+        if (list.length > 1 && canvas._on) timer = setTimeout(function () { at = (at + 1) % list.length; step(mine); }, f.ms);
       });
     }
-    return { start: function () { if (!canvas._on) { canvas._on = true; step(); } },
-             stop: function () { canvas._on = false; clearTimeout(timer); } };
+    return { start: function () { if (!canvas._on) { canvas._on = true; step(++gen); } },
+             stop: function () { canvas._on = false; gen++; clearTimeout(timer); } };
   }
   var io = "IntersectionObserver" in window && new IntersectionObserver(function (es) {
     es.forEach(function (e) { e.target._slot[e.isIntersecting ? "start" : "stop"](); });
