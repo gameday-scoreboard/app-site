@@ -177,6 +177,29 @@ for (const file of ["index.html", "404.html"]) {
   await ctx.close();
 }
 
+// 3b. ?get=app (the printed setup sheet's code) sends a phone straight to its
+// store and leaves a computer on the page. Plain /setup/ stays put (step 1).
+{
+  const html = await readFile(join(ROOT, "setup/index.html"), "utf8");
+  const href = (id) => new RegExp(`id="${id}" href="([^"]+)"`).exec(html)[1];
+  const want = { ios: href("store-ios"), android: href("store-android"), computer: null };
+  for (const device of Object.keys(want)) {
+    const { ctx, p } = await page(device, 375);
+    await p.route(/^https:\/\/(apps\.apple\.com|play\.google\.com)\//, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "store" }));
+    await p.goto(`${LOCAL}/setup/?get=app`);
+    if (want[device]) {
+      await p.waitForURL(want[device], { timeout: 5000 }).catch(() => {});
+      if (p.url() === want[device]) ok(`${device}: /setup/?get=app goes to ${want[device]}`);
+      else fail(`${device}: /setup/?get=app stayed at ${p.url()}`);
+    } else {
+      await p.waitForTimeout(600);
+      if (p.url() === `${LOCAL}/setup/?get=app`) ok("computer: /setup/?get=app stays on the page");
+      else fail(`computer: /setup/?get=app went to ${p.url()}`);
+    }
+    await ctx.close();
+  }
+}
+
 // 4. Links into /setup/ from the install site, live and on the firmware repo's dev.
 async function get(u) {
   for (let i = 0; i < 3; i++) {

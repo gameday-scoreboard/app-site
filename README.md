@@ -27,6 +27,12 @@ at `/setup/`, and claiming it would send those links back into the app.
   screens, drawn LED by LED from the 128 x 64 frames in `media/setup/`. To use
   footage, set `data-clip` (and `data-poster` for the still) on the step's
   `.stage`; it loads only once scrolled to.
+- `?get=app` sends a phone straight to its store, for a code that only wants
+  the app, like the one on the printed setup sheet in the box
+  (`https://app.gameday-scoreboard.com/setup?get=app`). With the app
+  installed the phone opens the app instead, since the apps claim `/setup`
+  with any query. A computer stays on the page. Plain `/setup/` never
+  redirects, because the apps and the install site link to it for the guide.
 - `/setup/#remote` (the old remote section) forwards to the remote's docs page.
 
 ## The check

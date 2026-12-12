@@ -222,6 +222,16 @@
   });
 
   // Android: open the app when it's installed, the store when it isn't.
+  // A code that only wants the app, like the one on the printed setup sheet
+  // in the box, adds ?get=app: a phone goes straight on to its store. With
+  // the app installed the phone opened the app before this page loaded, so
+  // only phones without it get here. A computer stays on the page, and so
+  // does anyone the store doesn't open for: the buttons are right here.
+  // Plain /setup/ never redirects: the apps and the install site link to it
+  // for the guide.
+  if (/[?&]get=app(&|#|$)/.test(location.search) && root.dataset.device !== "computer")
+    location.replace(root.dataset.device === "ios" ? iosHref : playHref);
+
   if (root.dataset.device === "android")
     android.href = "intent://app.gameday-scoreboard.com/setup#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=" + encodeURIComponent(playHref) + ";end";
 
