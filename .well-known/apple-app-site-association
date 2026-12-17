@@ -4,7 +4,8 @@
       {
         "appIDs": ["3NRQ7L5FUW.app.gamedayscoreboard.scoreboard"],
         "components": [
-          { "/": "/setup", "comment": "The panel's QR code. Exactly /setup, with any query: /setup/ is the web guide the apps link to." }
+          { "/": "/setup", "comment": "The panel's QR code. Exactly /setup, with any query: /setup/ is the web guide the apps link to." },
+          { "/": "/w??????", "comment": "The QR code on a panel's Lost Wi-Fi screen: w and the panel's six-character suffix, like /w2f6a70." }
         ]
       }
     ]

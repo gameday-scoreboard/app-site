@@ -52,7 +52,9 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
     res.end(body);
   } catch {
-    res.writeHead(404); res.end();
+    // GitHub Pages answers a missing page with 404.html.
+    res.writeHead(404, { "content-type": "text/html" });
+    res.end(await readFile(join(ROOT, "404.html")));
   }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -174,6 +176,21 @@ for (const file of ["index.html", "404.html"]) {
   await p.goto(`${LOCAL}/setup/#remote`);
   await p.waitForURL(MOVED.remote, { timeout: 5000 }).catch(() => {});
   if (p.url() === MOVED.remote) ok("/setup/#remote goes to the remote's docs page"); else fail(`/setup/#remote stayed at ${p.url()}`);
+  await ctx.close();
+}
+
+// 3a. A panel's Lost Wi-Fi QR code without the app installed lands on the
+// setup guide; any other missing page stays on "Page not found".
+{
+  const { ctx, p } = await page("ios", 375);
+  await p.goto(`${LOCAL}/w2f6a70`);
+  await p.waitForURL(`${LOCAL}/setup/`, { timeout: 5000 }).catch(() => {});
+  if (p.url() === `${LOCAL}/setup/`) ok("/w2f6a70 goes to the setup guide"); else fail(`/w2f6a70 stayed at ${p.url()}`);
+  for (const other of ["/w2f6a7", "/w2F6A70", "/wxyz123", "/nothing"]) {
+    await p.goto(`${LOCAL}${other}`);
+    await p.waitForTimeout(300);
+    if (p.url() === `${LOCAL}${other}`) ok(`${other} stays on Page not found`); else fail(`${other} went to ${p.url()}`);
+  }
   await ctx.close();
 }
 
