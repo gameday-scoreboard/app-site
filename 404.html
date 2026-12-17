@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found</title>
   <meta name="robots" content="noindex">
+  <script>
+    // A panel's Lost Wi-Fi QR code (/w and its six-character suffix) opens the
+    // Game Day app; without the app it lands here, so go to the setup guide.
+    if (/^\/w[0-9a-f]{6}$/.test(location.pathname)) location.replace("/setup/");
+  </script>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0f14; color: #e6edf3; }
