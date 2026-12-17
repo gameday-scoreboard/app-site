@@ -187,9 +187,12 @@ for (const file of ["index.html", "404.html"]) {
   await p.waitForURL(`${LOCAL}/setup/`, { timeout: 5000 }).catch(() => {});
   if (p.url() === `${LOCAL}/setup/`) ok("/w2f6a70 goes to the setup guide"); else fail(`/w2f6a70 stayed at ${p.url()}`);
   for (const other of ["/w2f6a7", "/w2F6A70", "/wxyz123", "/nothing"]) {
-    await p.goto(`${LOCAL}${other}`);
-    await p.waitForTimeout(300);
-    if (p.url() === `${LOCAL}${other}`) ok(`${other} stays on Page not found`); else fail(`${other} went to ${p.url()}`);
+    // The redirect runs in <head>, so a page that loads to the end with its
+    // own heading never redirected.
+    await p.goto(`${LOCAL}${other}`, { waitUntil: "load" });
+    const heading = await p.locator("h1").first().textContent().catch(() => "");
+    if (p.url() === `${LOCAL}${other}` && /Page not found/.test(heading)) ok(`${other} stays on Page not found`);
+    else fail(`${other} went to ${p.url()} (${heading})`);
   }
   await ctx.close();
 }
