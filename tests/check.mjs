@@ -183,7 +183,9 @@ for (const file of ["index.html", "404.html"]) {
 // setup guide; any other missing page stays on "Page not found".
 {
   const { ctx, p } = await page("ios", 375);
-  await p.goto(`${LOCAL}/w2f6a70`);
+  // The redirect in <head> can cut this navigation off, which goto reports
+  // as an error; the URL check below is what counts.
+  await p.goto(`${LOCAL}/w2f6a70`).catch(() => {});
   await p.waitForURL(`${LOCAL}/setup/`, { timeout: 5000 }).catch(() => {});
   if (p.url() === `${LOCAL}/setup/`) ok("/w2f6a70 goes to the setup guide"); else fail(`/w2f6a70 stayed at ${p.url()}`);
   for (const other of ["/w2f6a7", "/w2F6A70", "/wxyz123", "/nothing"]) {
