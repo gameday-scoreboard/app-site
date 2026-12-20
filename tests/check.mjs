@@ -122,6 +122,9 @@ for (const device of Object.keys(UA)) {
     if (!s.noApp) fail(`${name}: no #no-app anchor`);
     if (s.mockup) fail(`${name}: the mockup's device switch is still on the page`);
     if (s.missing.length) fail(`${name}: missing ${s.missing.join(", ")}`);
+    // Both apps are public, so nothing on the page calls one a beta or a test.
+    const beta = await p.evaluate(() => /\b(beta|testflight|closed test|testers?)\b/i.exec(document.body.innerText)?.[0]);
+    if (beta) fail(`${name}: the page says "${beta}"`);
     // Android's button opens the app, or falls back to the store.
     if (device === "android") {
       const a = await p.getAttribute("#store-android", "href");
