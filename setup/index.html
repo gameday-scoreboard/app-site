@@ -143,14 +143,14 @@
       <h1>Set up your scoreboard</h1>
       <p class="lede">Plug it in, get the free app, and the app does the rest. You need your phone and your Wi-Fi password, and about five minutes.</p>
       <div class="stores">
-        <!-- The two store links. When Android leaves testing, change its href; the labels follow. -->
+        <!-- The two store links. Every other store link on the page is filled in from these. -->
         <a class="store ios" id="store-ios" href="https://apps.apple.com/us/app/game-day-scoreboard-app/id6822542820">
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <span><b>Get the app for iPhone</b><small class="note">Free</small></span>
+          <span><b>Get the app for iPhone</b><small class="note">Free on the App Store</small></span>
         </a>
-        <a class="store android" id="store-android" href="https://play.google.com/apps/testing/app.gamedayscoreboard.scoreboard">
+        <a class="store android" id="store-android" href="https://play.google.com/store/apps/details?id=app.gamedayscoreboard.scoreboard">
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6h14M5 18h14" stroke="currentColor" stroke-width="2"/></svg>
-          <span><b>Get the app for Android</b><small class="note">Free</small></span>
+          <span><b>Get the app for Android</b><small class="note">Free on Google Play</small></span>
         </a>
       </div>
       <p class="alt ios">On Android? <a data-link="android" href="#">Get it on Google Play</a>.</p>
@@ -205,20 +205,9 @@
   var root = document.documentElement;
   var ios = document.getElementById("store-ios"), android = document.getElementById("store-android");
 
-  // Labels come from the links, so launch day is a two-line change above.
-  function note(href) {
-    if (/testflight\.apple\.com/.test(href)) return "Free beta on TestFlight";
-    if (/apps\.apple\.com/.test(href)) return "Free on the App Store";
-    if (/play\.google\.com\/apps\/testing/.test(href)) return "Free beta on Google Play";
-    return "Free on Google Play";
-  }
   var iosHref = ios.getAttribute("href"), playHref = android.getAttribute("href");
-  ios.querySelector(".note").textContent = note(iosHref);
-  android.querySelector(".note").textContent = note(playHref);
   document.querySelectorAll("[data-link]").forEach(function (a) {
-    var h = a.dataset.link === "ios" ? iosHref : playHref;
-    a.href = h;
-    if (/testflight\.apple\.com|apps\/testing/.test(h)) a.textContent = a.dataset.link === "ios" ? "Join the iPhone beta" : "Join the Android beta";
+    a.href = a.dataset.link === "ios" ? iosHref : playHref;
   });
 
   // Android: open the app when it's installed, the store when it isn't.

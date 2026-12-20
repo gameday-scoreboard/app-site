@@ -22,9 +22,8 @@ at `/setup/`, and claiming it would send those links back into the app.
   Store button, an Android phone the Google Play one, a computer both plus a
   QR code. `?device=ios|android|computer` forces one.
 - The two store links are the `href`s of `#store-ios` and `#store-android`
-  in `setup/index.html`, and nowhere else. The labels follow the links
-  (TestFlight and the Play testing link read as betas), so launch day is a
-  two-line change. On Android the button opens the app if it's installed and
+  in `setup/index.html`, and nowhere else: the public App Store and Google
+  Play listings. On Android the button opens the app if it's installed and
   the store if not.
 - Each step has a 16:9 slot for a short clip. Today they show the panel's own
   screens, drawn LED by LED from the 128 x 64 frames in `media/setup/`. To use
