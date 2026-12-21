@@ -55,5 +55,5 @@ at `/setup/`, and claiming it would send those links back into the app.
 `.github/workflows/check.yml` runs `tests/check.mjs` on every push: the setup
 and fix pages for each device at 375 px and 1280 px, every link answering
 200, and links into `/setup/` from install.gameday-scoreboard.com still
-landing. To run it here: `npm ci --prefix tests`, `npx --prefix tests playwright install
-chromium`, then `node tests/check.mjs --shots shots`.
+landing. To run it here: `npm ci --prefix tests`, `npx --prefix tests
+playwright install chromium`, then `node tests/check.mjs --shots shots`.
