@@ -1,7 +1,8 @@
 // Checks the setup page on every push: an iPhone, an Android phone and a
 // computer at 375 px and 1280 px wide each get their own store button, every
 // link on the site answers 200, and links into /setup/ from the install site
-// still land on something.
+// still land on something. The fix page gets the same devices and widths, with
+// and without a panel's name.
 //
 //   npm ci --prefix tests && npx --prefix tests playwright install chromium
 //   node tests/check.mjs [--shots <folder>]
@@ -182,15 +183,16 @@ for (const file of ["index.html", "404.html"]) {
   await ctx.close();
 }
 
-// 3a. A panel's Lost Wi-Fi QR code without the app installed lands on the
-// setup guide; any other missing page stays on "Page not found".
+// 3a. A panel's Lost Wi-Fi QR code without the app installed lands on that
+// panel's fix page; any other missing page stays on "Page not found".
 {
   const { ctx, p } = await page("ios", 375);
+  const want = `${LOCAL}/fix/?panel=2f6a70`;
   // The redirect in <head> can cut this navigation off, which goto reports
   // as an error; the URL check below is what counts.
   await p.goto(`${LOCAL}/w2f6a70`).catch(() => {});
-  await p.waitForURL(`${LOCAL}/setup/`, { timeout: 5000 }).catch(() => {});
-  if (p.url() === `${LOCAL}/setup/`) ok("/w2f6a70 goes to the setup guide"); else fail(`/w2f6a70 stayed at ${p.url()}`);
+  await p.waitForURL(want, { timeout: 5000 }).catch(() => {});
+  if (p.url() === want) ok("/w2f6a70 goes to that panel's fix page"); else fail(`/w2f6a70 stayed at ${p.url()}`);
   for (const other of ["/w2f6a7", "/w2F6A70", "/wxyz123", "/nothing"]) {
     // The redirect runs in <head>, so a page that loads to the end with its
     // own heading never redirected.
@@ -202,7 +204,56 @@ for (const file of ["index.html", "404.html"]) {
   await ctx.close();
 }
 
-// 3b. ?get=app (the printed setup sheet's code) sends a phone straight to its
+// 3b. The fix page on each device and width: with a panel, without one, and
+// with a name that isn't a panel's.
+{
+  const setup = await readFile(join(ROOT, "setup/index.html"), "utf8");
+  const fix = await readFile(join(ROOT, "fix/index.html"), "utf8");
+  const href = (html, id) => new RegExp(`id="${id}" href="([^"]+)"`).exec(html)?.[1];
+  for (const id of ["store-ios", "store-android"])
+    if (!href(fix, id) || href(fix, id) !== href(setup, id)) fail(`fix page: #${id} is ${href(fix, id)}, the setup page has ${href(setup, id)}`);
+  const NO_NAME = "Game Day and six letters and numbers";
+  const CASES = [
+    { q: "?panel=2f6a70", kicker: "Game Day 2f6a70", wifi: "Game Day 2f6a70", app: "w2f6a70", shot: "panel" },
+    { q: "", kicker: "Game Day Scoreboard", wifi: NO_NAME, app: "setup", shot: "no-panel" },
+    { q: "?panel=%3Cb%3Ehi", kicker: "Game Day Scoreboard", wifi: NO_NAME, app: "setup" },
+  ];
+  for (const device of Object.keys(UA)) for (const width of WIDTHS) for (const c of CASES) {
+    const name = `fix ${device} ${width}px ${c.q || "(no panel)"}`, before = failures.length;
+    const { ctx, p, errors } = await page(device, width);
+    const outside = [];
+    p.on("request", (r) => { if (!r.url().startsWith(LOCAL)) outside.push(r.url()); });
+    await p.goto(`${LOCAL}/fix/${c.q}`, { waitUntil: "load" });
+    const s = await p.evaluate(() => ({
+      kicker: document.getElementById("panel").textContent, wifi: document.getElementById("wifi-name").textContent,
+      steps: [...document.querySelectorAll(".step h2")].map((e) => e.textContent),
+      blank: [...document.images].filter((i) => !i.complete || !i.naturalWidth || i.loading === "lazy").map((i) => i.src),
+      stores: [...document.querySelectorAll(".store")].filter((a) => a.getClientRects().length).map((a) => a.id),
+      below: document.querySelector(".stores").getBoundingClientRect().top > document.querySelector(".steps").getBoundingClientRect().bottom,
+      android: document.getElementById("store-android").getAttribute("href"),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      hrefs: [...document.querySelectorAll("a[href]")].map((a) => a.href),
+    }));
+    if (s.kicker !== c.kicker) fail(`${name}: headed "${s.kicker}"`);
+    if (s.wifi !== c.wifi) fail(`${name}: Wi-Fi name "${s.wifi}"`);
+    if (s.steps.join(" | ") !== "Press the top button | Connect your phone to the panel | Pick your Wi-Fi") fail(`${name}: steps ${s.steps.join(" | ")}`);
+    if (s.blank.length) fail(`${name}: pictures not loaded up front: ${s.blank.join(", ")}`);
+    const stores = { ios: "store-ios", android: "store-android", computer: "store-ios,store-android" }[device];
+    if (s.stores.join() !== stores) fail(`${name}: shows ${s.stores.join() || "no store button"}`);
+    if (!s.below) fail(`${name}: the store buttons aren't under the steps`);
+    if (device === "android" && !s.android.startsWith(`intent://app.gameday-scoreboard.com/${c.app}#Intent;`)) fail(`${name}: Android button is ${s.android}`);
+    if (s.overflow > 0) fail(`${name}: page scrolls sideways by ${s.overflow}px`);
+    if (outside.length) fail(`${name}: loads ${outside.join(", ")} from elsewhere`);
+    if (errors.length) fail(`${name}: ${errors.join("; ")}`);
+    // The panel's own address only answers on the panel's Wi-Fi.
+    s.hrefs.forEach((h) => !h.startsWith("intent:") && !h.startsWith("http://192.168.4.1/") && links.add(h.replace(LOCAL, SITE)));
+    if (shots && c.shot) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `fix-${c.shot}-${device}-${width}.png`), fullPage: true }); }
+    if (failures.length === before) ok(`${name}: three steps, ${c.wifi === NO_NAME ? "no panel named" : c.wifi}, store buttons under them`);
+    await ctx.close();
+  }
+}
+
+// 3c. ?get=app (the printed setup sheet's code) sends a phone straight to its
 // store and leaves a computer on the page. Plain /setup/ stays put (step 1).
 {
   const html = await readFile(join(ROOT, "setup/index.html"), "utf8");

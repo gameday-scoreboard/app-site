@@ -1,7 +1,8 @@
 name: Check
 
-# The setup page on an iPhone, an Android phone and a computer at 375 px and
-# 1280 px, every link answering 200, and links into /setup/ still landing.
+# The setup and fix pages on an iPhone, an Android phone and a computer at
+# 375 px and 1280 px, every link answering 200, and links into /setup/ still
+# landing.
 # tests/check.mjs has the details. Screenshots are kept with the run.
 
 on:
