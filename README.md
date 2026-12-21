@@ -7,9 +7,10 @@ phone opens the app, without it the browser shows the setup guide at `/setup/`.
 - `.well-known/apple-app-site-association`: lets the iOS app open `/setup`,
   and `/w` with a panel's six-character suffix (`/w2f6a70`), the QR code on a
   panel's Lost Wi-Fi screen. Without the app, `404.html` sends that link to
-  the setup guide.
+  the fix page, `/fix/?panel=2f6a70`.
 - `.well-known/assetlinks.json`: the same for Android. Each signing key that
   should open the link needs its SHA-256 here.
+- `fix/`: how to put a panel back on Wi-Fi without the app.
 - `setup/`: the setup guide. Firmware installs live on
   install.gameday-scoreboard.com.
 
@@ -22,9 +23,9 @@ at `/setup/`, and claiming it would send those links back into the app.
   Store button, an Android phone the Google Play one, a computer both plus a
   QR code. `?device=ios|android|computer` forces one.
 - The two store links are the `href`s of `#store-ios` and `#store-android`
-  in `setup/index.html`, and nowhere else: the public App Store and Google
-  Play listings. On Android the button opens the app if it's installed and
-  the store if not.
+  in `setup/index.html`, the public App Store and Google Play listings. The
+  fix page repeats them, and the check fails when the two pages differ. On
+  Android the button opens the app if it's installed and the store if not.
 - Each step has a 16:9 slot for a short clip. Today they show the panel's own
   screens, drawn LED by LED from the 128 x 64 frames in `media/setup/`. To use
   footage, set `data-clip` (and `data-poster` for the still) on the step's
@@ -37,10 +38,22 @@ at `/setup/`, and claiming it would send those links back into the app.
   redirects, because the apps and the install site link to it for the guide.
 - `/setup/#remote` (the old remote section) forwards to the remote's docs page.
 
+## The fix page
+
+- `?panel=2f6a70` fills in the panel's name, which is also the name of the
+  Wi-Fi network the panel starts (`Game Day 2f6a70`). Without it, or with
+  anything but six lowercase hex characters, the page describes the name.
+- Its words match the panel's screen at each step. When the firmware's words
+  change, change them here too.
+- The phone has no internet once it joins the panel's Wi-Fi, so the page loads
+  everything up front and nothing later.
+- The pictures in `media/fix/` are the panel's own frames. Their QR codes open
+  `/fix/`, because a real one would name a panel or hold its password.
+
 ## The check
 
-`.github/workflows/check.yml` runs `tests/check.mjs` on every push: the page
-for each device at 375 px and 1280 px, every link answering 200, and links
-into `/setup/` from install.gameday-scoreboard.com still landing. To run it
-here: `npm ci --prefix tests`, `npx --prefix tests playwright install
-chromium`, then `node tests/check.mjs --shots shots`.
+`.github/workflows/check.yml` runs `tests/check.mjs` on every push: the setup
+and fix pages for each device at 375 px and 1280 px, every link answering
+200, and links into `/setup/` from install.gameday-scoreboard.com still
+landing. To run it here: `npm ci --prefix tests`, `npx --prefix tests
+playwright install chromium`, then `node tests/check.mjs --shots shots`.

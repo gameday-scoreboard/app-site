@@ -7,8 +7,9 @@
   <meta name="robots" content="noindex">
   <script>
     // A panel's Lost Wi-Fi QR code (/w and its six-character suffix) opens the
-    // Game Day app; without the app it lands here, so go to the setup guide.
-    if (/^\/w[0-9a-f]{6}$/.test(location.pathname)) location.replace("/setup/");
+    // Game Day app; without the app it lands here, so go to that panel's fix page.
+    var panel = /^\/w([0-9a-f]{6})$/.exec(location.pathname);
+    if (panel) location.replace("/fix/?panel=" + panel[1]);
   </script>
   <style>
     :root { color-scheme: dark; }
@@ -20,7 +21,7 @@
 <body>
 <main>
   <h1>Page not found</h1>
-  <p>Setting up a panel? See <a href="/setup/">Set up your panel</a>. Installing firmware? Go to <a href="https://install.gameday-scoreboard.com/">install.gameday-scoreboard.com</a>.</p>
+  <p>Setting up a panel? See <a href="/setup/">Set up your panel</a>. Panel lost its Wi-Fi? See <a href="/fix/">Get it back on Wi-Fi</a>. Installing firmware? Go to <a href="https://install.gameday-scoreboard.com/">install.gameday-scoreboard.com</a>.</p>
 </main>
 </body>
 </html>
