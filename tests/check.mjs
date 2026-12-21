@@ -227,6 +227,7 @@ for (const file of ["index.html", "404.html"]) {
     const s = await p.evaluate(() => ({
       kicker: document.getElementById("panel").textContent, wifi: document.getElementById("wifi-name").textContent,
       steps: [...document.querySelectorAll(".step h2")].map((e) => e.textContent),
+      pictures: document.querySelectorAll(".step img").length,
       blank: [...document.images].filter((i) => !i.complete || !i.naturalWidth || i.loading === "lazy").map((i) => i.src),
       stores: [...document.querySelectorAll(".store")].filter((a) => a.getClientRects().length).map((a) => a.id),
       below: document.querySelector(".stores").getBoundingClientRect().top > document.querySelector(".steps").getBoundingClientRect().bottom,
@@ -237,11 +238,13 @@ for (const file of ["index.html", "404.html"]) {
     if (s.kicker !== c.kicker) fail(`${name}: headed "${s.kicker}"`);
     if (s.wifi !== c.wifi) fail(`${name}: Wi-Fi name "${s.wifi}"`);
     if (s.steps.join(" | ") !== "Press the top button | Connect your phone to the panel | Pick your Wi-Fi") fail(`${name}: steps ${s.steps.join(" | ")}`);
+    if (s.pictures !== 3) fail(`${name}: ${s.pictures} step pictures, expected 3`);
     if (s.blank.length) fail(`${name}: pictures not loaded up front: ${s.blank.join(", ")}`);
     const stores = { ios: "store-ios", android: "store-android", computer: "store-ios,store-android" }[device];
     if (s.stores.join() !== stores) fail(`${name}: shows ${s.stores.join() || "no store button"}`);
     if (!s.below) fail(`${name}: the store buttons aren't under the steps`);
-    if (device === "android" && !s.android.startsWith(`intent://app.gameday-scoreboard.com/${c.app}#Intent;`)) fail(`${name}: Android button is ${s.android}`);
+    const intent = `intent://app.gameday-scoreboard.com/${c.app}#Intent;scheme=https;package=app.gamedayscoreboard.scoreboard;S.browser_fallback_url=${encodeURIComponent(href(setup, "store-android"))};end`;
+    if (device === "android" && s.android !== intent) fail(`${name}: Android button is ${s.android}`);
     if (s.overflow > 0) fail(`${name}: page scrolls sideways by ${s.overflow}px`);
     if (outside.length) fail(`${name}: loads ${outside.join(", ")} from elsewhere`);
     if (errors.length) fail(`${name}: ${errors.join("; ")}`);
