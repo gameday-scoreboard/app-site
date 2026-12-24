@@ -4,11 +4,20 @@ name: Check
 # 375 px and 1280 px, every link answering 200, and links into /setup/ still
 # landing.
 # tests/check.mjs has the details. Screenshots are kept with the run.
+#
+# Once for each commit: on its pull request, then on main after the merge. A
+# push to a pull request's branch used to run it a second time at the same
+# moment, and the App Store turned one of the two away (429).
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
