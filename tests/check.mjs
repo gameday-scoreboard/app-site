@@ -79,6 +79,18 @@ async function page(device, width) {
   return { ctx, p, errors };
 }
 
+// 0. Every panel picture the setup page plays is there, at the panel's own
+// 128 x 64. The page draws nothing for a missing one, and no error shows.
+const played = new Set([...(await readFile(join(ROOT, "setup/index.html"), "utf8")).matchAll(/data-play="([^"]*)"/g)]
+  .flatMap((m) => m[1].split(",").map((f) => f.trim().split(/\s+/)[0])));
+if (!played.size) fail("panel pictures: the setup page plays none");
+for (const name of played) {
+  const png = await readFile(join(ROOT, "media/setup", `${name}.png`)).catch(() => null);
+  const size = png && `${png.readUInt32BE(16)} x ${png.readUInt32BE(20)}`;
+  if (size === "128 x 64") ok(`panel picture ${name}`);
+  else fail(`panel picture ${name}: ${png ? `is ${size}, not 128 x 64` : "missing from media/setup/"}`);
+}
+
 // 1. Each device at each width.
 for (const device of Object.keys(UA)) {
   for (const width of WIDTHS) {

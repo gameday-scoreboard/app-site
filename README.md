@@ -27,7 +27,8 @@ at `/setup/`, and claiming it would send those links back into the app.
   fix page repeats them, and the check fails when the two pages differ. On
   Android the button opens the app if it's installed and the store if not.
 - Each step has a 16:9 slot for a short clip. Today they show the panel's own
-  screens, drawn LED by LED from the 128 x 64 frames in `media/setup/`. To use
+  screens, drawn LED by LED from the 128 x 64 frames in `media/setup/` (setup,
+  joining, joined and pick-a-team are v2026.12.1's own screens). To use
   footage, set `data-clip` (and `data-poster` for the still) on the step's
   `.stage`; it loads only once scrolled to.
 - `?get=app` sends a phone straight to its store, for a code that only wants
