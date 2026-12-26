@@ -13,6 +13,8 @@ phone opens the app, without it the browser shows the setup guide at `/setup/`.
 - `fix/`: how to put a panel back on Wi-Fi without the app.
 - `setup/`: the setup guide. Firmware installs live on
   install.gameday-scoreboard.com.
+- `setup/guide.pdf`: the printable guide, two Letter pages: the setup steps and a
+  true-size wall template. The docs link to this address, so keep the name.
 
 Both files claim exactly `/setup`, not `/setup/`: the apps link to the guide
 at `/setup/`, and claiming it would send those links back into the app.
