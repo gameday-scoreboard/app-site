@@ -42,7 +42,7 @@ const fail = (msg) => { failures.push(msg); console.log(`FAIL ${msg}`); };
 const ok = (msg) => console.log(`ok   ${msg}`);
 
 // A static server over the repo, like GitHub Pages: /dir/ serves dir/index.html.
-const TYPES = { ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".svg": "image/svg+xml", ".pdf": "application/pdf" };
 const server = createServer(async (req, res) => {
   // The trailing slash is checked first: on Windows normalize turns it into "\\".
   let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -95,7 +95,7 @@ for (const device of Object.keys(UA)) {
       return {
         device: document.documentElement.dataset.device,
         ios: shown("#store-ios"), android: shown("#store-android"),
-        altIos: shown(".alt.ios"), altAndroid: shown(".alt.android"), qr: shown(".qr"),
+        altIos: shown(".alt.ios"), altAndroid: shown(".alt.android"), qr: shown(".qr"), guide: shown("#guide[download]"),
         overflow: document.documentElement.scrollWidth - innerWidth,
         lit, noApp: !!document.getElementById("no-app"),
         mockup: !!document.querySelector("[data-mockup], .mock"),
@@ -159,6 +159,8 @@ for (const device of Object.keys(UA)) {
       return top.length > 0 && top.join() === step.join();
     });
     if (!same) fail(`${name}: step 2's store buttons don't match the ones at the top`);
+    // The printable guide downloads from its short address (step 5 checks it answers).
+    if (!s.guide || !s.hrefs.includes(`${LOCAL}/setup/guide.pdf`)) fail(`${name}: no setup guide download`);
     if (!(await p.$("#help a[href*='docs.gameday-scoreboard.com/help/']"))) fail(`${name}: no help link under the steps`);
     s.hrefs.concat(s.meta).forEach((h) => !h.startsWith("intent:") && links.add(h.replace(LOCAL, SITE)));
     if (shots) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${device}-${width}.png`), fullPage: true }); }
