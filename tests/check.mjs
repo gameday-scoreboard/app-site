@@ -1,5 +1,5 @@
-// Checks the setup page on every push: an iPhone, an Android phone and a
-// computer at 375 px and 1280 px wide each get their own store button, every
+// Checks the setup page on every pull request and on main: an iPhone, an
+// Android phone and a computer at 375 px and 1280 px wide each get their own store button, every
 // link on the site answers 200, and links into /setup/ from the install site
 // still land on something. The fix page gets the same devices and widths, with
 // and without a panel's name.
@@ -282,11 +282,13 @@ for (const file of ["index.html", "404.html"]) {
 }
 
 // 4. Links into /setup/ from the install site, live and on the firmware repo's dev.
+// A site that says it's busy (429) is asked again after 5 and 15 seconds.
 async function get(u) {
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch(u, { redirect: "follow", headers: { "user-agent": UA.computer }, signal: AbortSignal.timeout(20000) });
-      return r;
+      if (r.status !== 429 || i === 2) return r;
+      await new Promise((done) => setTimeout(done, [5000, 15000][i]));
     } catch (e) { if (i === 2) return { status: `error ${e.cause?.code || e.message}` }; }
   }
 }
@@ -310,6 +312,8 @@ for (const u of [...links].sort()) {
   if (!/^https?:/.test(u)) continue;
   const [base, frag] = u.split("#");
   const r = await get(local(base));
+  // Someone else's site still busy after that says nothing about the link.
+  if (r.status === 429 && !/(^|\.)gameday-scoreboard\.com$/.test(new URL(base).hostname)) { console.log(`note 429 ${u}: not checked, that site was busy`); continue; }
   if (r.status !== 200) { fail(`${r.status} ${u}`); continue; }
   // A #fragment on one of our own sites has to name something on that page.
   if (frag && /gameday-scoreboard\.com/.test(base) && !(await r.text()).includes(`id="${frag}"`)) fail(`200 but no #${frag} on ${base}`);
