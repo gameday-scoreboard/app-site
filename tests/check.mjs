@@ -95,7 +95,7 @@ for (const device of Object.keys(UA)) {
       return {
         device: document.documentElement.dataset.device,
         ios: shown("#store-ios"), android: shown("#store-android"),
-        altIos: shown(".alt.ios"), altAndroid: shown(".alt.android"), qr: shown(".qr"), guide: shown("#guide[download]"),
+        altIos: shown(".alt.ios"), altAndroid: shown(".alt.android"), qr: shown(".qr"), guide: shown("#guide"),
         overflow: document.documentElement.scrollWidth - innerWidth,
         lit, noApp: !!document.getElementById("no-app"),
         mockup: !!document.querySelector("[data-mockup], .mock"),
@@ -159,8 +159,8 @@ for (const device of Object.keys(UA)) {
       return top.length > 0 && top.join() === step.join();
     });
     if (!same) fail(`${name}: step 2's store buttons don't match the ones at the top`);
-    // The printable guide downloads from its short address (step 5 checks it answers).
-    if (!s.guide || !s.hrefs.includes(`${LOCAL}/setup/guide.pdf`)) fail(`${name}: no setup guide download`);
+    // The printable guide opens from the docs site (step 5 checks it answers).
+    if (!s.guide || !s.hrefs.includes("https://docs.gameday-scoreboard.com/setup-guide.pdf")) fail(`${name}: no setup guide link`);
     if (!(await p.$("#help a[href*='docs.gameday-scoreboard.com/help/']"))) fail(`${name}: no help link under the steps`);
     s.hrefs.concat(s.meta).forEach((h) => !h.startsWith("intent:") && links.add(h.replace(LOCAL, SITE)));
     if (shots) { await mkdir(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${device}-${width}.png`), fullPage: true }); }
